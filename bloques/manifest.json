@@ -1,0 +1,169 @@
+{
+  "architecture_mode": "B1_MODULAR_LIVE",
+  "source_file": "index.html",
+  "original_sha256": "c7abc462bc1ed503e489bb9f31ed183acc6fb618f2416d96ec547f0b607d85d0",
+  "modular_index_sha256": "69911a9b667553d4e9db7ada48f6ef30aa2fe2359ab2bf356cdfd567208eee00",
+  "modular_index_lines": 471,
+  "blocks": [
+    {
+      "file": "01_styles_hud.css",
+      "start_line": 9,
+      "end_line": 2396,
+      "line_count": 2388,
+      "non_empty_lines": 2112,
+      "mode": "css",
+      "sha256": "c2068b257c16f5b3377fdf4735788a8537ede79650e00ae9a83ed78fa8208822",
+      "description": "Hojas de estilo CSS del simulador, HUD, paneles y modales"
+    },
+    {
+      "file": "02_layout_dom_hud.html",
+      "start_line": 2399,
+      "end_line": 2843,
+      "line_count": 445,
+      "non_empty_lines": 423,
+      "mode": "dom",
+      "sha256": "30bc2d3d7e699a6852b123b56e17e83bbd597a5f055d1cfdaff24d844a60c93d",
+      "description": "Estructura DOM del simulador, botones de accion del HUD y modales"
+    },
+    {
+      "file": "03_math_si_and_shortcuts.js",
+      "start_line": 2847,
+      "end_line": 2911,
+      "line_count": 65,
+      "non_empty_lines": 58,
+      "mode": "plain",
+      "sha256": "3cdb3fa80af9902c2f871fa3340fab4445fbb1f6d7963e3cf2eb2d8a6e65c385",
+      "description": "Formateo matematico de prefijos SI (formatSI) y mapa de atajos"
+    },
+    {
+      "file": "04_catalog_components_and_pins.js",
+      "start_line": 2912,
+      "end_line": 3901,
+      "line_count": 990,
+      "non_empty_lines": 943,
+      "mode": "plain",
+      "sha256": "0efafe1d03b4d2159b52b0f84cb1d5b061380915b3ae4272f7abe9c8bed978e8",
+      "description": "Catalogo de 44 componentes electronicos y geometria de pines (getPinWorldGrid)"
+    },
+    {
+      "file": "05_math_complex.js",
+      "start_line": 3902,
+      "end_line": 4030,
+      "line_count": 129,
+      "non_empty_lines": 106,
+      "mode": "plain",
+      "sha256": "390e96d9b0f616706c95f52c2ecca7190edab1c5eddb2f3b05f421f10bd61bf7",
+      "description": "Algebra de numeros complejos y fasores (class Complex)"
+    },
+    {
+      "file": "06_engine_topology.js",
+      "start_line": 4031,
+      "end_line": 4488,
+      "line_count": 459,
+      "non_empty_lines": 417,
+      "mode": "open_class",
+      "sha256": "0c5b52bf7686bdd93086209e1ecde4d01dd92a75ac1ee1c975177864aa2aa793",
+      "description": "Construccion de topologia de grafos, nodos y segmentos (buildTopology)"
+    },
+    {
+      "file": "07_engine_mna_physics.js",
+      "start_line": 4489,
+      "end_line": 5699,
+      "line_count": 1214,
+      "non_empty_lines": 1106,
+      "mode": "mixin",
+      "sha256": "3b6bbffef717d702e2044e0e1c7c9652ddcec154d0d5b308d7213ad51e9c9d6c",
+      "description": "Motor fisico transitorio MNA, Newton-Raphson y modelos de semiconductores"
+    },
+    {
+      "file": "08_math_linear_solver.js",
+      "start_line": 5700,
+      "end_line": 5960,
+      "line_count": 264,
+      "non_empty_lines": 228,
+      "mode": "mixin",
+      "sha256": "ca77169edcf76639441b56fb79869035e099d3dfab3d1ca9f5635ade988e3f5a",
+      "description": "Solucionadores matriciales Gauss-Jordan real y complejo (solveLinearSystem)"
+    },
+    {
+      "file": "09_engine_ac_sweep.js",
+      "start_line": 5961,
+      "end_line": 6410,
+      "line_count": 452,
+      "non_empty_lines": 400,
+      "mode": "mixin_close",
+      "sha256": "8c23bec334dd5be84144f4a86ebb5edd85852ad834e383571898dc579a944753",
+      "description": "Barrido frecuencial AC en pequena senal (runACSweep)"
+    },
+    {
+      "file": "10_render_canvas.js",
+      "start_line": 6411,
+      "end_line": 9357,
+      "line_count": 2947,
+      "non_empty_lines": 2638,
+      "mode": "plain",
+      "sha256": "d68dbc18aaf060ffc633979a9ab1d59dcc5df4f1abc8bd5767900e0f35a464de",
+      "description": "Motor grafico Canvas 2D, simbolos vectoriales y particulas (CircuitRenderer)"
+    },
+    {
+      "file": "11_instrument_oscilloscope.js",
+      "start_line": 9358,
+      "end_line": 11295,
+      "line_count": 1938,
+      "non_empty_lines": 1722,
+      "mode": "plain",
+      "sha256": "f1f2f10c64097bc93ff96073f5b0077bd73ca4335445685b3742ec28ae83d749",
+      "description": "Osciloscopio multicanal, triggers, cursores y metricas de senal (Oscilloscope)"
+    },
+    {
+      "file": "12_catalog_examples.js",
+      "start_line": 11296,
+      "end_line": 11588,
+      "line_count": 293,
+      "non_empty_lines": 279,
+      "mode": "plain",
+      "sha256": "1096f0a0afb6c1943093a10f2ebf813fe47eb189a757480d164960cbf2c4025a",
+      "description": "Circuitos preconfigurados de ejemplo (EXAMPLE_CIRCUITS)"
+    },
+    {
+      "file": "13_hud_controller_and_palette.js",
+      "start_line": 11589,
+      "end_line": 13063,
+      "line_count": 1476,
+      "non_empty_lines": 1342,
+      "mode": "open_class",
+      "sha256": "88a24cd51bf2df352e55f2159122b9146c1dfbd0c4734f5cc66e15af68dee53c",
+      "description": "Controlador principal HUD, Undo/Redo, barra superior y paleta (ProtoSimApp)"
+    },
+    {
+      "file": "14_hud_canvas_interactions.js",
+      "start_line": 13064,
+      "end_line": 14803,
+      "line_count": 1743,
+      "non_empty_lines": 1581,
+      "mode": "mixin",
+      "sha256": "1a53e62392260007513a7647fe63d6cb69ec87a7d4e494ac24a76f21f52739a0",
+      "description": "Interacciones de usuario en lienzo, ruteo de cables, sondas y seleccion"
+    },
+    {
+      "file": "15_math_circuit_metrics.js",
+      "start_line": 14804,
+      "end_line": 15267,
+      "line_count": 467,
+      "non_empty_lines": 440,
+      "mode": "mixin",
+      "sha256": "02e4537bdff5d7d933785bf7c5a76a3d5d16259b11e0907ac17e87f0087f6ec5",
+      "description": "Calculos matematicos de redes dinamicas RC/RL/RLC, divisores y rectificadores"
+    },
+    {
+      "file": "16_hud_inspector_bode_and_io.js",
+      "start_line": 15268,
+      "end_line": 16935,
+      "line_count": 1670,
+      "non_empty_lines": 1514,
+      "mode": "mixin_close",
+      "sha256": "50895c2fdbc105fe462b8467822bb064649862b510713991b3c28a3b5a56b397",
+      "description": "Inspector de propiedades, Punto de Operacion DC, I/O JSON/Base64, Bode y loop"
+    }
+  ]
+}
