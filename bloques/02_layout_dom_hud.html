@@ -1,0 +1,445 @@
+<body>
+  <div class="app-container">
+    <!-- ÁREA DE TRABAJO PRINCIPAL -->
+    <div class="workspace">
+      <!-- PANEL IZQUIERDO: CATÁLOGO DE COMPONENTES (SIEMPRE MINIMIZADO AL INICIAR) -->
+      <aside class="palette-sidebar minimized" id="leftPaletteSidebar">
+        <div class="palette-header">
+          <div class="palette-title-row">
+            <span class="palette-title-text">CATÁLOGO</span>
+            <div style="display:flex;align-items:center;gap:4px;">
+              <button class="unit-btn" id="btnToggleCatalogView" title="Alternar entre Grilla Compacta y Lista Densa">
+                Lista
+              </button>
+              <button class="unit-btn" id="btnOpenCommandPalette" title="Abrir Command Palette de búsqueda rápida (/ o Ctrl+F)">
+                ⌘K
+              </button>
+              <button class="unit-btn" id="btnMinimizePalette" title="Minimizar panel lateral (Tecla B)">
+                Ocultar
+              </button>
+            </div>
+          </div>
+          <div class="search-wrapper">
+            <input type="text" class="search-box" id="compSearch" placeholder="Buscar por nombre, prefijo (R, C, Q) o sinónimo..." />
+            <span class="search-kbd-hint" id="searchKbdHint">/</span>
+            <button class="search-clear-btn" id="btnClearSearch" title="Limpiar búsqueda">✕</button>
+          </div>
+          <select class="select-input" id="exampleSelect" style="width:100%;margin-top:2px;font-size:11.5px;" title="Cargar un circuito de ejemplo (reemplaza el actual)"></select>
+        </div>
+        <div class="quick-access-bar" id="quickAccessSection"></div>
+        <div class="category-tabs" id="categoryTabs"></div>
+        <div class="component-list" id="componentList"></div>
+        <div class="palette-info-footer" id="paletteInfoFooter">
+          <span class="palette-info-desc" id="paletteInfoDesc">Clic o arrastrá al lienzo para insertar</span>
+          <span class="palette-info-pins" id="paletteInfoPins"></span>
+        </div>
+      </aside>
+
+      <!-- DIVISOR ARRASTRABLE IZQUIERDO (OCULTO CUANDO EL CATÁLOGO ESTÁ MINIMIZADO) -->
+      <div class="left-sidebar-resizer minimized" id="leftSidebarResizer" title="Arrastrá hacia los lados para agrandar o achicar la barra de catálogo"></div>
+
+      <!-- CENTRO: VISTA SUPERIOR DE GRÁFICO AMPLIADO + LIENZO INTERACTIVO -->
+      <main class="canvas-wrapper">
+        <!-- VISTA DE GRÁFICO AMPLIADA SUPERIOR (SE ABRE CON DOBLE CLIC EN EL GRÁFICO DERECHO Y DESPLAZA EL LIENZO HACIA ABAJO) -->
+        <section class="top-expanded-graph-dock collapsed" id="topExpandedGraphDock">
+          <div class="expanded-graph-header">
+            <div class="expanded-graph-title-group">
+              <span class="expanded-graph-badge">ANALIZADOR DE PRECISIÓN</span>
+              <strong id="expandedGraphTitle">Señal</strong>
+              <div class="expanded-graph-tabs" id="expandedGraphTabs"></div>
+            </div>
+
+            <div class="expanded-graph-controls">
+              <div class="exp-trigger-group" id="expTriggerGroup">
+                <span class="exp-trig-tag">TRIGGER</span>
+                <select class="select-input exp-trig-select" id="expTriggerSource" title="Trigger Source (elegir canal)">
+                  <option value="auto">Auto (Canal activo)</option>
+                  <option value="off">Off (Libre)</option>
+                </select>
+                <div class="exp-trig-level-box" title="Trigger Level en Voltios (V)">
+                  <span class="exp-trig-sublabel">Lvl</span>
+                  <input type="number" class="prop-input exp-trig-input" id="expTriggerLevel" value="0" step="0.5" />
+                  <span class="exp-trig-sublabel">V</span>
+                  <button type="button" class="unit-btn" id="btnExpTrig50" title="Centrar Trigger Level al 50% de la onda">50%</button>
+                </div>
+                <select class="select-input exp-trig-edge" id="expTriggerEdge" title="Edge: Pendiente Rising (Subida) o Falling (Bajada)">
+                  <option value="rising" selected>↑ Rising</option>
+                  <option value="falling">↓ Falling</option>
+                </select>
+              </div>
+              <button class="btn btn-active" id="btnToggleGraphCursors" style="padding:4px 9px;font-size:11px;" title="Activar / Ocultar barras de cursores para medir ΔV y Δt (ms)">
+                Cursores ΔV / Δt
+              </button>
+              <select class="select-input" id="expandedCursorModeSelect" style="padding:3px 7px;font-size:11px;" title="Modo de cursores: acoplados a la señal o barras libres horizontales y verticales">
+                <option value="track" selected>Acoplados a Señal (A y B)</option>
+                <option value="free">Barras Libres (T1/T2 + V1/V2)</option>
+              </select>
+              <button class="btn" id="btnAutoCursorsMinMax" style="padding:4px 8px;font-size:11px;" title="Posicionar automáticamente Cursor A en el mínimo y Cursor B en el máximo">
+                Min / Máx
+              </button>
+              <button class="btn" id="btnAutoCursorsTau" style="padding:4px 8px;font-size:11px;" title="Posicionar Cursor A al inicio del escalón y Cursor B al 63.2% (1τ)">
+                Medir 1τ (63.2%)
+              </button>
+              <button class="btn btn-danger" id="btnCloseExpandedGraph" style="padding:4px 9px;font-size:11px;" title="Cerrar vista ampliada (Doble clic en el gráfico o Esc)">
+                Contraer
+              </button>
+            </div>
+          </div>
+
+          <!-- BARRA DE MEDICIÓN DE DELTAS EN TIEMPO REAL -->
+          <div class="expanded-delta-bar" id="expandedDeltaBar">
+            <div class="delta-pill cursor-a">
+              <span class="delta-tag">Cursor A (T₁)</span>
+              <strong id="expStatCA">t₁ = 0 ms · V₁ = 0 V</strong>
+            </div>
+            <div class="delta-pill cursor-b">
+              <span class="delta-tag">Cursor B (T₂)</span>
+              <strong id="expStatCB">t₂ = 0 ms · V₂ = 0 V</strong>
+            </div>
+            <div class="delta-pill highlight-cyan">
+              <span class="delta-tag">Δt = |t₂ − t₁|</span>
+              <strong id="expStatDt">0 ms</strong>
+            </div>
+            <div class="delta-pill highlight-green">
+              <span class="delta-tag">ΔV = V₂ − V₁</span>
+              <strong id="expStatDv">0 V</strong>
+            </div>
+            <div class="delta-pill highlight-yellow">
+              <span class="delta-tag">ΔI = I₂ − I₁</span>
+              <strong id="expStatDi">0 A</strong>
+            </div>
+            <div class="delta-pill">
+              <span class="delta-tag">Frec. (1/Δt)</span>
+              <strong id="expStatFreq">— Hz</strong>
+            </div>
+            <div class="delta-pill">
+              <span class="delta-tag">Pendiente (ΔV/Δt)</span>
+              <strong id="expStatSlope">0 V/s</strong>
+            </div>
+          </div>
+
+          <div class="expanded-graph-canvas-wrap" id="expandedGraphCanvasWrap">
+            <canvas id="expandedGraphCanvas"></canvas>
+            <div class="expanded-graph-hint" id="expandedGraphHint">
+              Arrastrá las barras <b>A (Celeste)</b> y <b>B (Ámbar)</b> (o <b>Clic Izq = A</b> / <b>Clic Der = B</b>) para medir <b>Δt (ms)</b> y <b>ΔV</b> • <b>Espacio</b> pausa/reanuda • Doble clic contrae
+            </div>
+          </div>
+
+          <div class="expanded-graph-resizer" id="expandedGraphResizer" title="Arrastrá hacia arriba o abajo para cambiar la altura del gráfico ampliado"></div>
+        </section>
+
+        <div class="canvas-stage">
+          <!-- BARRA SUPERIOR TRANSPARENTE CON ISLAS DE BOTONES FLOTANTES -->
+          <header class="topbar">
+            <div class="brand">
+              <div class="brand-logo">Ω</div>
+              <span>Ncircuitos</span>
+            </div>
+
+            <!-- CONTROLES ESENCIALES: SIMULAR, REINICIAR Y Δt -->
+            <div class="sim-controls">
+              <button class="btn btn-primary" id="btnPlayPause" title="Pausar / Reanudar Simulación (Espacio)">
+                <span class="sim-status-dot" id="simStatusDot"></span>
+                <span id="btnPlayPauseText">Pausar</span>
+              </button>
+              <button class="btn" id="btnResetSim" title="Reiniciar simulación (Shift+R)">
+                Reiniciar
+              </button>
+
+              <div class="dt-control-box" title="Elegir Δt: velocidad con que pasa el tiempo (desde milisegundos hasta segundos)">
+                <span class="dt-label">Δt</span>
+                <select class="select-input dt-select" id="simDeltaTSelect">
+                  <option value="0.001">1 ms/s</option>
+                  <option value="0.005">5 ms/s</option>
+                  <option value="0.01">10 ms/s</option>
+                  <option value="0.02">20 ms/s</option>
+                  <option value="0.05">50 ms/s</option>
+                  <option value="0.1">100 ms/s</option>
+                  <option value="0.2" selected>200 ms/s (Normal)</option>
+                  <option value="0.5">500 ms/s</option>
+                  <option value="1.0">1.0 s/s (Real)</option>
+                  <option value="2.0">2.0 s/s</option>
+                  <option value="5.0">5.0 s/s</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- ATAJOS Y ARCHIVO -->
+            <div class="topbar-actions">
+              <button class="btn" id="btnBodePlot" title="Ejecutar Análisis AC (Barrido en Frecuencia) y ver tabla de Magnitud (dB) y Fase (°) en Consola (F12)">Bode Plot (AC)</button>
+              <button class="btn" id="btnToggleProMode" title="Alternar Modo SPICE / PRO: esquemático técnico limpio estilo LTSpice / KiCad">Modo SPICE</button>
+              <button class="btn" id="btnOpPoint" title="Tabla de punto de operación DC: tensiones de nodo y corrientes (Shift + P)">Punto DC</button>
+              <button class="btn" id="btnShareLink" title="Copiar un link que abre este mismo circuito">Compartir</button>
+              <button class="btn" id="btnExportPng" title="Descargar captura de imagen PNG del circuito">PNG</button>
+              <button class="btn" id="btnOpenShortcuts" title="Ver todos los Atajos de Teclado (Tecla ?)">Atajos</button>
+              <button class="btn" id="btnExportJson" title="Guardar circuito en archivo .JSON">Guardar</button>
+              <button class="btn" id="btnImportJson" title="Cargar circuito desde archivo .JSON">Abrir</button>
+              <input type="file" id="fileImportInput" accept=".json" style="display:none;" />
+            </div>
+          </header>
+          <!-- HUD SUPERIOR: BOTÓN DE CATÁLOGO Y ALERTA DE SOBRECARGA -->
+          <div class="canvas-hud-top">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <!-- BOTÓN FLOTANTE DE CATÁLOGO (ABRE LA BARRA LATERAL IZQUIERDA) -->
+              <div class="minimized-catalog-bar visible" id="minimizedCatalogBar">
+                <button class="btn" id="btnExpandPalette" style="padding:5px 12px;font-size:11.5px;font-weight:600;" title="Abrir barra lateral de catálogo y buscador (Tecla B)">
+                  Catálogo
+                </button>
+              </div>
+            </div>
+
+            <div class="burn-alert-banner" id="burnAlertBanner">
+              <span id="burnAlertText">Componente quemado por sobrecarga</span>
+              <button class="btn btn-primary" id="btnRepairBurned" style="padding:4px 10px;font-size:11px;">
+                Reparar Todo
+              </button>
+            </div>
+          </div>
+
+          <!-- CANVAS ESQUEMÁTICO -->
+          <canvas id="circuitCanvas"></canvas>
+
+          <!-- BARRA DE HERRAMIENTAS RÁPIDA FLOTANTE -->
+          <div class="floating-toolbar">
+            <button class="btn btn-active" id="btnToolSelect" data-tooltip="Seleccionar y mover (Esc)">
+              Seleccionar
+            </button>
+            <button class="btn" id="btnToolWire" data-tooltip="Trazar cables (W)">
+              Cablear
+            </button>
+            <button class="btn" id="btnToolProbe" data-tooltip="Medir con Sonda (P): Clic en nodo/pin = V(t) • Clic en componente = V+I • Alt+Clic = I(t)">
+              Medir
+            </button>
+            <div class="tool-divider"></div>
+            <button class="btn" id="btnRotate" data-tooltip="Girar 90° (R)">
+              Rotar
+            </button>
+            <button class="btn" id="btnDuplicate" data-tooltip="Duplicar selección (Ctrl+D)">
+              Duplicar
+            </button>
+            <button class="btn btn-danger" id="btnDelete" data-tooltip="Eliminar selección (Supr)">
+              Borrar
+            </button>
+            <div class="tool-divider"></div>
+            <button class="btn btn-active" id="btnToggleConnectorDots" data-tooltip="Ver pines y nodos de conexión">
+              Nodos
+            </button>
+            <button class="btn" id="btnToggleVoltages" data-tooltip="Ver tensión en cada nodo (V)">
+              Tensión (V)
+            </button>
+            <button class="btn btn-active" id="btnToggleOverload" data-tooltip="Quemar por exceso de potencia">
+              Sobrecargas
+            </button>
+            <button class="btn" id="btnCenterCam" data-tooltip="Centrar vista (C)">
+              Centrar
+            </button>
+            <button class="btn" id="btnClearAll" data-tooltip="Vaciar todo el lienzo">
+              Limpiar
+            </button>
+          </div>
+        </div>
+      </main>
+
+      <!-- DIVISOR ARRASTRABLE (OCULTO HASTA SELECCIONAR ELEMENTO O NODO) -->
+      <div class="sidebar-resizer hidden" id="rightSidebarResizer" title="Arrastrá hacia los lados para agrandar o achicar el panel derecho"></div>
+
+      <!-- PANEL DERECHO: SOLO APARECE AL SELECCIONAR UN ELEMENTO O NODO -->
+      <aside class="inspector-sidebar hidden" id="rightSidebar">
+        <!-- VENTANA 1: GRÁFICO DE SEÑAL -->
+        <div class="pinned-graphs-section" id="pinnedGraphsSection">
+          <div class="panel-section-header" id="secHeaderGraphs">
+            <div class="inspector-title">
+              <span id="caretGraphs">▾</span> Gráfico
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;">
+              <select class="select-input" id="graphSpeedSelect" style="padding:2px 6px;font-size:11px;" title="Velocidad de avance del gráfico (Zoom horizontal para flancos)">
+                <option value="80">Ultra Rápido</option>
+                <option value="200">Muy Rápido</option>
+                <option value="420">Rápido</option>
+                <option value="800" selected>Normal</option>
+                <option value="1600">Lento</option>
+                <option value="3200">Muy Lento</option>
+              </select>
+              <button class="unit-btn" id="btnCloseRightSidebar" title="Desmarcar y cerrar panel (Esc)">✕</button>
+            </div>
+          </div>
+          <!-- CONTROLES DE TRIGGER DEL OSCILOSCOPIO -->
+          <div class="osc-trigger-bar" id="oscTriggerBar">
+            <div class="osc-trigger-row">
+              <div class="osc-trig-field" title="Trigger Source: Elegir canal de referencia para sincronizar la señal">
+                <label class="osc-trig-label" for="oscTriggerSource">Trigger Source</label>
+                <select class="select-input osc-trig-select" id="oscTriggerSource">
+                  <option value="auto">Auto (Canal activo)</option>
+                  <option value="off">Off (Libre)</option>
+                </select>
+              </div>
+              <div class="osc-trig-field osc-trig-edge-field" title="Edge: Pendiente del flanco de disparo (Rising / Falling)">
+                <label class="osc-trig-label" for="oscTriggerEdge">Edge</label>
+                <select class="select-input osc-trig-edge" id="oscTriggerEdge">
+                  <option value="rising" selected>↑ Rising</option>
+                  <option value="falling">↓ Falling</option>
+                </select>
+              </div>
+            </div>
+            <div class="osc-trigger-row">
+              <div class="osc-trig-field osc-trig-level-field" title="Trigger Level: Nivel de disparo en Voltios (V)">
+                <label class="osc-trig-label" for="oscTriggerLevel">Trigger Level (V)</label>
+                <div class="osc-trig-level-wrap">
+                  <input type="number" class="prop-input osc-trig-input" id="oscTriggerLevel" value="0" step="0.5" />
+                  <span class="osc-trig-unit">V</span>
+                  <button type="button" class="unit-btn" id="btnOscTrig50" title="Ajustar Trigger Level al 50% (punto medio) de la señal actual">50%</button>
+                  <button type="button" class="unit-btn" id="btnOscTrigZero" title="Fijar Trigger Level en 0 V">0V</button>
+                </div>
+              </div>
+              <div class="osc-trig-status-badge status-trig" id="oscTriggerStatus" title="Estado del Trigger: TRIG'D (Sincronizado) / AUTO (Esperando cruce) / FREE (Desactivado)">
+                TRIG'D
+              </div>
+            </div>
+          </div>
+          <div class="pinned-graphs-list" id="pinnedGraphsList"></div>
+        </div>
+
+        <!-- VENTANA 2: PROPIEDADES DEL ELEMENTO O NODO -->
+        <div class="panel-section-header" id="secHeaderProps">
+          <div class="inspector-title">
+            <span id="caretProps">▾</span> <span id="inspectorTitle">Propiedades</span>
+          </div>
+        </div>
+        <div class="inspector-body" id="inspectorBody"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- MODAL DE ATAJOS DE TECLADO -->
+  <div class="modal-backdrop" id="shortcutsModal">
+    <div class="shortcuts-modal">
+      <div class="modal-header">
+        <span>Guía de Atajos de Teclado Rápidos</span>
+        <button class="btn" id="btnCloseShortcuts" style="padding:3px 9px;">Cerrar</button>
+      </div>
+      <div class="modal-body">
+        <div class="shortcut-group">
+          <div class="shortcut-group-title">Simulación y Vista</div>
+          <div class="shortcut-row"><span>Pausar / Reanudar física</span><span class="kbd-key">Espacio</span></div>
+          <div class="shortcut-row"><span>Reiniciar desde t = 0</span><span class="kbd-key">Shift + R</span></div>
+          <div class="shortcut-row"><span>Centrar cámara y zoom</span><span class="kbd-key">C</span></div>
+          <div class="shortcut-row"><span>Mostrar tensión en nodos</span><span class="kbd-key">V</span></div>
+          <div class="shortcut-row"><span>Tabla de punto de operación (.op)</span><span class="kbd-key">Shift + P</span></div>
+          <div class="shortcut-row"><span>Seleccionar todo el circuito</span><span class="kbd-key">Ctrl + A</span></div>
+          <div class="shortcut-row"><span>Alternar ancho panel derecho</span><span class="kbd-key">Tab</span></div>
+          <div class="shortcut-row"><span>Minimizar / Mostrar Catálogo Izq.</span><span class="kbd-key">B</span></div>
+          <div class="shortcut-row"><span>Buscar componente (+ Enter)</span><span class="kbd-key">/ &nbsp;o&nbsp; Ctrl+F</span></div>
+        </div>
+
+        <div class="shortcut-group">
+          <div class="shortcut-group-title">Edición y Gráficos</div>
+          <div class="shortcut-row"><span>Modo Selección / Cancelar</span><span class="kbd-key">Esc</span></div>
+          <div class="shortcut-row"><span>Modo Trazar Cable</span><span class="kbd-key">W</span></div>
+          <div class="shortcut-row"><span>Herramienta Medir (Sonda V / Alt=I)</span><span class="kbd-key">P</span></div>
+          <div class="shortcut-row"><span>Rotar 90° horario</span><span class="kbd-key">R</span></div>
+          <div class="shortcut-row"><span>Anclar/Quitar Gráfico Derecho</span><span class="kbd-key">G</span></div>
+          <div class="shortcut-row"><span>Duplicar seleccionado</span><span class="kbd-key">Ctrl + D</span></div>
+          <div class="shortcut-row"><span>Deshacer cambio</span><span class="kbd-key">Ctrl + Z</span></div>
+          <div class="shortcut-row"><span>Rehacer cambio</span><span class="kbd-key">Ctrl + Y / Ctrl+Shift+Z</span></div>
+          <div class="shortcut-row"><span>Eliminar seleccionado</span><span class="kbd-key">Supr / Backspace</span></div>
+        </div>
+
+        <div class="shortcut-group" style="grid-column: span 2;">
+          <div class="shortcut-group-title">Inserción Directa de Componentes (1 Tecla)</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;">
+            <div class="shortcut-row"><span>Resistencia (Ω)</span><span class="kbd-key">1</span></div>
+            <div class="shortcut-row"><span>Fuente DC (Batería)</span><span class="kbd-key">6</span></div>
+            <div class="shortcut-row"><span>Capacitor (F)</span><span class="kbd-key">2</span></div>
+            <div class="shortcut-row"><span>Generador AC Senoidal</span><span class="kbd-key">7</span></div>
+            <div class="shortcut-row"><span>Inductor / Bobina (H)</span><span class="kbd-key">3</span></div>
+            <div class="shortcut-row"><span>Interruptor (SPST)</span><span class="kbd-key">8</span></div>
+            <div class="shortcut-row"><span>Diodo Rectificador</span><span class="kbd-key">4</span></div>
+            <div class="shortcut-row"><span>Transistor NPN</span><span class="kbd-key">9</span></div>
+            <div class="shortcut-row"><span>Diodo LED</span><span class="kbd-key">5</span></div>
+            <div class="shortcut-row"><span>Tierra (GND) / Voltímetro</span><span class="kbd-key">0 / M</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TABLA DE PUNTO DE OPERACIÓN DC (.op) -->
+  <div class="modal-backdrop" id="opModal">
+    <div class="op-modal">
+      <div class="modal-header">
+        <span>Punto de Operación DC</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn" id="btnRefreshOp" style="padding:3px 9px;font-size:11px;">Actualizar</button>
+          <button class="btn" id="btnCopyOpCsv" style="padding:3px 9px;font-size:11px;">Copiar CSV</button>
+          <button class="btn" id="btnCloseOpModal" style="padding:3px 9px;font-size:11px;">Cerrar</button>
+        </div>
+      </div>
+      <div class="op-subheader" id="opModalTime">Instantánea</div>
+      <div class="op-body" id="opModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: DIAGRAMA DE BODE INTERACTIVO (ANÁLISIS AC) -->
+  <div class="modal-backdrop" id="bodeModal">
+    <div class="bode-modal">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="color:#38bdf8;font-weight:700;">Diagrama de Bode — Análisis AC (Barrido en Frecuencia)</span>
+          <span id="bodeStimulusBadge" class="bode-badge">Estímulo AC: 1∠0° V</span>
+        </div>
+        <div class="bode-controls">
+          <label class="bode-ctrl-label">Eje Y Izq.
+            <select id="bodeYAxisMode" class="bode-ctrl-select" title="Alternar entre Magnitud en Decibelios (dB) o Tensión Lineal (V)">
+              <option value="db" selected>Magnitud (dB)</option>
+              <option value="linear">Tensión Lineal (V)</option>
+            </select>
+          </label>
+          <label class="bode-ctrl-label">f<sub>min</sub> (Hz)
+            <input type="number" id="bodeFMin" class="bode-ctrl-input" value="1" min="0.01" step="any" />
+          </label>
+          <label class="bode-ctrl-label">f<sub>max</sub> (Hz)
+            <input type="number" id="bodeFMax" class="bode-ctrl-input" value="100000" min="1" step="any" />
+          </label>
+          <label class="bode-ctrl-label">Pts/década
+            <select id="bodePtsDec" class="bode-ctrl-select">
+              <option value="10">10</option>
+              <option value="20" selected>20</option>
+              <option value="40">40</option>
+              <option value="80">80</option>
+            </select>
+          </label>
+          <button class="btn" id="btnRecalcBode" style="padding:4px 10px;font-size:11px;">Recalcular</button>
+          <button class="btn" id="btnExportBodeCsv" style="padding:4px 10px;font-size:11px;" title="Descargar frecuencias, magnitud (dB) y fase (°) en archivo CSV">Exportar CSV</button>
+          <button class="btn" id="btnCloseBodeModal" style="padding:4px 10px;font-size:11px;">Cerrar</button>
+        </div>
+      </div>
+      <div class="bode-subheader" id="bodeModalMeta">
+        <span id="bodeTraceSummary">Sondas medidas: —</span>
+        <span id="bodeCursorReadout" class="bode-cursor-readout">Pasá el mouse sobre el gráfico para inspeccionar Frecuencia, Magnitud (dB) y Fase (°)</span>
+      </div>
+      <div class="bode-canvas-wrap">
+        <canvas id="bodeCanvas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- POP-UP MODAL COMMAND PALETTE SELECTOR RÁPIDO DE COMPONENTES -->
+  <div class="modal-backdrop" id="catalogPopupModal">
+    <div class="catalog-popup-modal">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span>Buscar e Insertar Componente</span>
+          <span class="bode-badge" style="font-size:10px;">Command Palette</span>
+        </div>
+        <button class="btn" id="btnCloseCatalogPopup" style="padding:3px 9px;">Esc</button>
+      </div>
+      <div class="catalog-popup-search-row">
+        <input type="text" class="catalog-popup-input" id="catalogPopupInput" placeholder="Buscar por nombre, prefijo (R, C, L, Q, M) o sinónimo (bobina, pila, transistor, pwm)..." />
+      </div>
+      <div class="catalog-popup-grid" id="catalogPopupGrid"></div>
+      <div class="catalog-popup-footer">
+        <span id="catalogPopupPinInfo">Usá <b>Flechas</b> y <b>Enter</b> (o arrastrá al lienzo) para colocar</span>
+        <span id="catalogPopupCount">0 resultados</span>
+      </div>
+    </div>
+  </div>
